@@ -1,0 +1,45 @@
+module testExc2;
+
+    int address_0_count = 0;
+    int address_1_14_count = 0;
+    int address_15_count = 0;
+
+    initial begin
+        Exercise2 ex;
+        int num_iterations = 100;
+
+        $display("Starting simulation with 100 iterations...\n");
+
+        for (int i = 0; i < num_iterations; i++) begin
+            ex = new();
+            if (!ex.randomize()) begin
+                $display("Randomization failed at iteration %0d", i);
+                $finish;
+            end
+
+            $display("Iteration %0d: data = %0d, address = %0d", i, ex.data, ex.address);
+
+            if (ex.address == 4'd0)
+                address_0_count++;
+            else if (ex.address >= 4'd1 && ex.address <= 4'd14)
+                address_1_14_count++;
+            else if (ex.address == 4'd15)
+                address_15_count++;
+        end
+    end
+
+    final begin
+        $display("\n=== Address Distribution Summary ===");
+        $display("Address == 0     : %0d", address_0_count);
+        $display("Address in 1TO14  : %0d", address_1_14_count);
+        $display("Address == 15    : %0d", address_15_count);
+
+        $display("\n=== Static Counter Values (from Exercise2) ===");
+        $display("c1 (address == 0)  : %0d", Exercise2::c1);
+        $display("c2 (address in 1TO14): %0d", Exercise2::c2);
+        $display("c3 (address == 15) : %0d", Exercise2::c3);
+
+        $display("\nSimulation completed.");
+    end
+
+endmodule

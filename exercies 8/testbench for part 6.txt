@@ -1,0 +1,66 @@
+`timescale 1ns/1ps
+
+module testExc2;
+
+   
+    int address_histogram[16];
+    int seed = 13321;  
+
+    initial begin
+        Exercise2 ex;
+        int num_iterations = 100;
+        int middle_sum;
+        int j;
+
+        $display("Running with seed = %0d", seed);
+        $display("Starting simulation with %0d iterations...\n", num_iterations);
+
+        
+        foreach (address_histogram[i]) begin
+            address_histogram[i] = 0;
+        end
+
+       
+
+        for (int i = 0; i < num_iterations; i++) begin
+            ex = new();
+
+           
+            ex.srandom(seed + i);
+
+            if (!ex.randomize()) begin
+                $display("Randomization failed at iteration %0d", i);
+                $finish;
+            end
+
+            address_histogram[ex.address]++;
+        end
+
+     
+        $display("\n=== Address Histogram (0-15) ===");
+        foreach (address_histogram[i]) begin
+            $display("Address %2d : %4d times", i, address_histogram[i]);
+        end
+
+     
+        $display("\n=== Grouped Address Summary ===");
+        $display("Address == 0     : %0d", address_histogram[0]);
+
+        middle_sum = 0;
+        for (j = 1; j <= 14; j++) begin
+            middle_sum += address_histogram[j];
+        end
+        $display("Address 1 to 14  : %0d", middle_sum);
+        $display("Address == 15    : %0d", address_histogram[15]);
+
+      
+        $display("\n=== Static Counter Values (from Exercise2) ===");
+        $display("c1 (address == 0)   : %0d", Exercise2::c1);
+        $display("c2 (address in 1-14): %0d", Exercise2::c2);
+        $display("c3 (address == 15)  : %0d", Exercise2::c3);
+
+        $display("\nSimulation completed.");
+        $finish;
+    end
+
+endmodule

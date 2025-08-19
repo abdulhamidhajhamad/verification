@@ -1,0 +1,32 @@
+
+class Exercise2 extends Exercise1;
+    
+    static int c1 = 0;  
+    static int c2 = 0;  
+    static int c3 = 0;  
+
+    constraint data_c { 
+        data == 8'd5;
+    }
+
+    
+    constraint addr_dist {
+        solve address before data;
+        address dist {
+            4'd0      :/ 10,    
+            [4'd1:14] :/ 80,    
+            4'd15     :/ 10      
+        };
+    }
+
+    
+    function void post_randomize();
+        if (address == 4'd0) begin
+            c1++;
+        end else if (address inside {[4'd1:4'd14]}) begin
+            c2++;
+        end else if (address == 4'd15) begin
+            c3++;
+        end
+    endfunction
+endclass

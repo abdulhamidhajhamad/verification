@@ -1,0 +1,131 @@
+student name:abdulhamid haj hamad
+student number:12112691
+
+
+interface arb_if();
+  logic rqst;
+  logic gnt;
+
+  modport dut_mp (
+    input  rqst,
+    output gnt
+  );
+
+  modport test_mp (
+    output rqst,
+    input  gnt
+  );
+
+
+  task automatic predict();
+    forever begin
+      @(posedge rqst);
+      $display("Predicting gnt will follow rqst...");
+    end
+  endtask
+endinterface
+
+
+module test(
+  input logic clk,
+  input logic rst,
+  arb_if.test_mp intf0,
+  arb_if.test_mp intf1,
+  arb_if.test_mp intf2,
+  arb_if.test_mp intf3
+);
+
+  initial begin
+
+    intf0.rqst = 0;
+    intf1.rqst = 0;
+    intf2.rqst = 0;
+    intf3.rqst = 0;
+
+    wait (!rst);
+    @(posedge clk);
+
+
+    intf0.rqst <= 1;
+    @(posedge clk);
+
+    intf0.rqst <= 0;
+    @(posedge clk);
+
+    intf0.rqst <= 1;
+    intf1.rqst <= 1;
+    @(posedge clk);
+
+    intf2.rqst <= 1;
+    intf1.rqst <= 0;
+    @(posedge clk);
+
+    intf3.rqst <= 1;
+    intf2.rqst <= 0;
+    @(posedge clk);
+
+    intf3.rqst <= 0;
+    @(posedge clk);
+
+    intf0.rqst <= 0;
+    @(posedge clk);
+
+    $finish;
+  end
+
+endmodule
+
+
+module top();
+
+  logic clk, rst;
+
+
+  always #1 clk = ~clk;
+
+  initial begin
+    $dumpfile("arbiter.vcd");
+    $dumpvars();
+    clk = 0;
+    rst = 1;
+    #10 rst = 0;
+  end
+
+
+  arb_if intf0();
+  arb_if intf1();
+  arb_if intf2();
+  arb_if intf3();
+
+
+  arbiter dut (
+    .clk(clk),
+    .rst(rst),
+    .req0(intf0.rqst),
+    .req1(intf1.rqst),
+    .req2(intf2.rqst),
+    .req3(intf3.rqst),
+    .gnt0(intf0.gnt),
+    .gnt1(intf1.gnt),
+    .gnt2(intf2.gnt),
+    .gnt3(intf3.gnt)
+  );
+
+
+  test tb (
+    .clk(clk),
+    .rst(rst),
+    .intf0(intf0.test_mp),
+    .intf1(intf1.test_mp),
+    .intf2(intf2.test_mp),
+    .intf3(intf3.test_mp)
+  );
+
+  initial fork
+    intf0.predict();
+    intf1.predict();
+    intf2.predict();
+    intf3.predict();
+  join_none
+
+endmodule
